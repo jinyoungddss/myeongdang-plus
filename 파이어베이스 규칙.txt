@@ -1,0 +1,72 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && data.child('meta/teacher').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('meta/teacher').val() === auth.uid) || data.child('meta/teacher').val() === auth.uid)",
+        "meta": {
+          ".read": "auth != null"
+        },
+        "seats": {
+          ".read": "auth != null"
+        },
+        "current": {
+          ".read": "auth != null"
+        },
+        "reveal": {
+          ".read": "auth != null"
+        },
+        "results": {
+          ".read": "auth != null"
+        },
+        "ledger": {
+          ".read": "auth != null"
+        },
+        "wins": {
+          ".read": "auth != null"
+        },
+        "students": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta').exists() && (data.exists() || root.child('rooms/' + $code + '/meta/locked').val() !== true)",
+            ".validate": "newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 6 && newData.child('no').isNumber() && root.child('rooms/' + $code + '/claims/' + newData.child('sid').val()).val() === auth.uid"
+          }
+        },
+        "choice": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $code + '/meta/status').val() === 'choose'",
+            ".validate": "newData.isString() && root.child('rooms/' + $code + '/wins/' + $uid + '/' + newData.val()).exists()"
+          }
+        },
+        "bids": {
+          "$round": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('rooms/' + $code + '/current/open').val() === true && root.child('rooms/' + $code + '/current/key').val() === $round && root.child('rooms/' + $code + '/students/' + $uid).exists()",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && (!root.child('rooms/' + $code + '/meta/maxBid').exists() || root.child('rooms/' + $code + '/meta/maxBid').val() === 0 || newData.val() <= root.child('rooms/' + $code + '/meta/maxBid').val()) && ((!root.child('rooms/' + $code + '/ledger/' + $uid).exists() && newData.val() <= root.child('rooms/' + $code + '/meta/maxStones').val()) || (root.child('rooms/' + $code + '/ledger/' + $uid).exists() && newData.val() <= root.child('rooms/' + $code + '/meta/maxStones').val() - root.child('rooms/' + $code + '/ledger/' + $uid).val()))"
+            }
+          }
+        },
+        "rolling": {
+          ".read": "auth != null"
+        },
+        "claims": {
+          ".read": "auth != null",
+          "$sid": {
+            ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('rooms/' + $code + '/nums/' + $sid).exists() && root.child('rooms/' + $code + '/meta/locked').val() !== true"
+          }
+        },
+        "nums": {
+          ".read": "auth != null"
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}
